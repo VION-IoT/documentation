@@ -42,7 +42,7 @@ Options and recommendations are under Full design.
 
 - **A (recommended) — its own section, `/vion-cli/`**, under "More" in the navigation. The landing
   page keeps six cards: the Dale CLI card becomes the `vion` card, and the Dale SDK card's text gains
-  the Dale CLI. Both cards link to `/sdk/installation` today (`docs/index.md:24,28`), so no
+  the Dale CLI. Both cards link to `/sdk/installation` today (`docs/index.md:24,29`), so no
   destination is lost.
 - **B — under Cloud API.** No new section and no card. That section is written for developers of API
   clients, and a support or commissioning reader has no reason to open it.
@@ -77,7 +77,7 @@ With A, the existing pages change as follows:
 - **B (recommended) — two pages.** *Getting Started*: install, sign in, choose an environment and
   tenant. *Inspect a Project*, by task: what is installed, current values and settings, what a setting
   means, history, alerts, and who has access. The full command list stays in `vion --help` and
-  `vion ops`, because it has over 400 entries and changes with the API.
+  `vion ops`, because it is several hundred commands long and changes with the API.
 - **C — B plus a page on changing things and on automation:** writes, dry runs, service accounts.
 
 With B, changing things and automation wait for a later pull request.
