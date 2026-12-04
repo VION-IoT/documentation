@@ -12,7 +12,7 @@ For work on a running project, give the agent the [VION CLI](/vion-cli/).
 ## What the Agent Reads
 
 - **Project instructions.** Every project created with `dale new` contains an `AGENTS.md` with the SDK's conventions, and a `CLAUDE.md` that points to it.
-- **This documentation.** <a href="https://docs.vion.swiss/llms.txt" target="_blank" rel="noopener">llms.txt</a> lists every page for an agent to pick from, and <a href="https://docs.vion.swiss/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a> holds them all in one file. Add `.md` to a page's address to get that page as markdown.
+- **This documentation.** <a href="https://docs.vion.swiss/llms.txt" target="_blank" rel="noopener">llms.txt</a> lists every page for an agent to pick from, and <a href="https://docs.vion.swiss/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a> holds them all in one file.
 - **Working examples.** The [examples in the Dale SDK repository](https://github.com/VION-IoT/dale-sdk/tree/main/examples) are complete projects, among them Modbus, M-Bus, HTTP and energy management.
 
 ## How the Agent Checks Its Work
