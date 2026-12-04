@@ -152,8 +152,8 @@ VION is built for **system integrators** — companies that develop IoT solution
 | service provider | An on-gateway process that drives a piece of hardware (digital I/O, Modbus, custom protocols). |
 | edge gateway | The on-premise device running the Dale runtime, Mesh, and service providers. |
 | VION Cloud | The cloud-side services: API, dashboard, observability. |
-| Dale CLI | The CLI tool for scaffolding, building, testing, and uploading logic-block libraries. |
 | VION CLI | The [command line for VION Cloud](/vion-cli/): projects, edge gateways, services, alerts. |
+| Dale CLI | The CLI tool for scaffolding, building, testing, and uploading logic-block libraries. |
 | DevHost | A local web UI that renders a logic-block library exactly as the production dashboard does. |
 | integrator | A VION customer that develops logic-block libraries for their own customers. |
 | tenant | An integrator's customer; the data-isolation boundary. |

@@ -1,84 +1,47 @@
 ---
 title: Getting Started with AI Agents
-description: Setting up an AI coding agent for Dale development.
+description: Set up a Dale project for a coding agent and give it a first task.
 ---
 
 # Getting Started with AI Agents
 
-## Prerequisites
+This page takes you from an empty folder to a logic block that a coding agent wrote and checked. You need a coding agent and the [Dale CLI](/sdk/installation).
 
-- Dale CLI installed (`dotnet tool install -g Vion.Dale.Cli`)
-- An AI coding tool that can run shell commands (Claude Code, Cursor, GitHub Copilot in terminal, etc.)
+## Create the Project
 
-## Project Setup
-
-Create a new project with the Dale CLI:
+Create a project, or have the agent do it. An agent needs `--no-interactive`, because `dale new` otherwise asks questions it cannot answer:
 
 ```bash
-dale new MyProject
+dale new MyProject --no-interactive
 ```
 
-This scaffolds a complete project with a library, DevHost, and test project — including tailored **AGENTS.md** and **CLAUDE.md** files that give AI agents immediate context.
+Start the agent in the new folder, where it finds `AGENTS.md`. Add what is specific to your project there, such as your devices and naming rules.
 
-## Agent Context (Included Automatically)
+For an existing project without an `AGENTS.md`, create a new project elsewhere and copy the file from it.
 
-Projects created with `dale new` include an `AGENTS.md` file with:
+## Give It a Task
 
-- All CLI commands and their usage, including the scenario commands
-- SDK conventions and an attribute reference table
-- Project structure explanation (library, test, DevHost, `topologies/`, `scenarios/`)
-- Code style rules (explicit usings, nullable enabled, netstandard2.1 for the library)
-- Common patterns (property change tracking, persistence, timers)
-- Instructions for verifying headlessly through the DevHost and scenario files
+Describe the behavior you want and how the agent can tell that it works:
 
-The test project is xUnit (xunit.v3). It references `Vion.Dale.Sdk.TestKit` for stubbed-collaborator unit tests; add `Vion.Dale.DevHost.Xunit` for wired-network scenario tests.
-
-A `CLAUDE.md` file is also included. It is a one-line pointer to `AGENTS.md`, so Claude Code picks up the conventions automatically. Other tools like Cursor and Windsurf read `AGENTS.md` directly.
-
-::: tip
-If you're working on an existing project that doesn't have these files, run `dale new` in a temp directory and copy the generated `AGENTS.md` as a starting point. Customize it for your project's specific logic blocks and domain.
-:::
-
-## Project Introspection
-
-Have the agent run `dale list --output json` to understand the current project structure:
-
-```bash
-dale list --output json
+```text
+Add a logic block that switches a pump on when the tank level falls below 20 %
+and off again above 80 %. Write a scenario that covers both, and run it until it passes.
 ```
 
-This returns a machine-readable overview of all logic blocks, their properties, measuring points, contracts, and interfaces. The agent can use this to understand what exists and what to add.
+## Run Scenarios
 
-## Headless and Deterministic Runs
-
-An agent verifies behavior by booting the DevHost headless and deterministic, then driving a committed scenario against it. Two flags on `dale dev` make the host agent-drivable:
+To run a scenario, the agent starts the DevHost without a browser and with a virtual clock, so that every run gives the same result:
 
 ```bash
 dale dev --headless --stepped
 ```
 
-`--headless` runs the host without opening a browser. It serves the control API and prints a JSON readiness line on stdout — `{"ready":true,"port":...}` — that the agent parses to learn the port before driving a scenario.
+When the DevHost is ready, it prints a line with its port, such as `{"ready":true,"port":5000}`. The agent passes that port on from a second shell:
 
-`--stepped` boots a deterministic virtual clock instead of the wall clock. Under the stepped clock, timers idle between runs and a scenario steps the clock explicitly: `advance` jumps the clock and fires `[Timer]` methods, and emission happens immediately under the stepped clock rather than after a real-time delay. The result is reproducible runs — the same scenario produces the same report every time, with no flakiness from wall-clock timing.
+```bash
+dale scenario run thermostat --port 5000
+```
 
-The DevHost boots the real wired network, the same messaging path that runs on the edge gateway. This catches wired-path bugs that the TestKit's stubbed collaborators miss.
+## Review and Publish
 
-## Recommended Workflow
-
-Center the loop on a committed scenario the agent can run and re-run:
-
-1. **Describe what you want** in natural language
-2. **Let the agent scaffold** using `dale add` commands or direct code generation
-3. **Build** — `dale build` catches compile errors immediately
-4. **Author a scenario** — describe setup, steps, and expectations in a `scenarios/*.scenario.json` file (see [Scenarios](/sdk/scenarios))
-5. **Run the loop** — boot `dale dev --headless --stepped`, then `dale scenario run <id> --port <port>` with the port from the readiness line; the agent reads the structured report and iterates on the failure detail
-6. **Gate offline** — `dale dev --export-config config.json`, then `dale scenario validate --config config.json` checks name paths and topology without a running host, the check to run in CI
-7. **Graduate when needed** — `dale scenario scaffold <id>` turns a scenario into a typed xUnit test the agent runs with `dale test`
-8. **Publish** — `dale upload` when ready
-
-## Tips for Effective Prompting
-
-- **Be specific about data types**: "a double property called Temperature in Celsius" is better than "a temperature property"
-- **Mention the update interval**: "poll every 2 seconds" gives the agent what it needs for `[Timer(2)]`
-- **Reference existing patterns**: "like the PingPong example" or "similar to the ModbusRtu meter block"
-- **Ask for tests**: "and write tests that verify the control logic" ensures coverage
+Read the scenarios and tests first: they show what the agent took your description to mean. Then publish with [`dale upload`](/sdk/publishing).

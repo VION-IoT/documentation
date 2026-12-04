@@ -40,7 +40,7 @@ features:
   - icon:
       src: /icons/ri-magic-line.svg
     title: AI-Assisted Development
-    details: The Dale SDK and Dale CLI are designed for AI coding agents. Scaffold projects with AGENTS.md and CLAUDE.md included.
+    details: Let a coding agent write logic blocks, run them, and check its own work. Every new project comes with instructions for it.
     link: /agentic/
   - icon:
       src: /icons/ri-router-line.svg
