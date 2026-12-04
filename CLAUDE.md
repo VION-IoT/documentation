@@ -17,8 +17,8 @@ VitePress documentation site for the VION Edge Operations Platform. Hosted on AK
 ## Repo Scope
 
 **This repository is public** (source-available, Apache 2.0 — see [CONTRIBUTING.md](CONTRIBUTING.md)).
-Of the VION repos, only this one and `dale-sdk` are; `mesh`, `dashboard`, `cloud-api`, `dale` and
-`architecture` are all private, so a convention imported from them does not carry their privacy
+Some other VION repos are too, for example `dale-sdk` and `vion-cli`; `mesh`, `dashboard`,
+`cloud-api`, `dale` and `architecture` are private, so a convention imported from them does not carry their privacy
 assumption with it.
 
 **"Not rendered" is not "not published."** `srcExclude` keeps a file off the site; it does nothing
@@ -187,9 +187,9 @@ Only `test` and `production` environments exist — `staging` is no longer a nam
 
 ## Conventions
 
-- **Verify every claim against the source, per claim, not per page.** This repo documents four other
-  repos and drifts from them silently. CLI and SDK both live in `../dale-sdk` (`dale <command> -h`,
+- **Verify every claim against the source, per claim, not per page.** This repo documents other
+  repos and drifts from them silently. The Dale CLI and SDK both live in `../dale-sdk` (`dale <command> -h`,
   and the compiled `examples/` are the best reference); `../dale` is the runtime only. Also
-  `../cloud-api` and `../mesh`. A confident wrong sentence is worse than a missing one — see
+  `../vion-cli`, `../cloud-api` and `../mesh`. A confident wrong sentence is worse than a missing one — see
   [STYLE.md § Accuracy](docs/STYLE.md).
 - All pages must have frontmatter with `title` and `description`
