@@ -171,6 +171,39 @@ dale scenario scaffold thermostat
 | `--namespace <namespace>` | Namespace for the generated test class (default `ScenarioTests`). |
 | `--out <file>`, `-O` | Write to this file (default `<Id>ScenarioTest.cs`); pass `-` to print to stdout. |
 
+### Run every scenario with `dale test`
+
+To run every committed scenario as its own test, add the `Vion.Dale.DevHost.Xunit` package to the test project and this class. `DependencyInjection` is the class your library project contains:
+
+```csharp
+using System.Threading.Tasks;
+using Vion.Dale.DevHost;
+using Vion.Dale.DevHost.Xunit;
+using Xunit;
+
+namespace MyProject.Test
+{
+    public sealed class ScenarioTests
+    {
+        private sealed class Fixture : DevHostScenarioFixture
+        {
+            protected override DevHostBuilder ConfigureDi(DevHostBuilder builder) =>
+                builder.WithDi<DependencyInjection>();
+        }
+
+        private readonly Fixture _fixture = new();
+
+        [Theory]
+        [ScenarioFiles]
+        public async Task EveryScenarioSucceeds(string id, string topology)
+        {
+            await using var host = await _fixture.LoadAsync(topology, stepped: true);
+            (await host.RunScenarioAsync(id)).AssertSucceeded();
+        }
+    }
+}
+```
+
 ### open
 
 Open a scenario in the running DevHost's Player, resolving the `#/scenario/{id}` deep link on the port `--port` names. Cite a scenario by id in a pull request rather than a per-machine localhost URL.
