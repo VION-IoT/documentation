@@ -5,7 +5,7 @@ description: Install and update the VION CLI, sign in to VION Cloud, and run you
 
 # VION CLI
 
-The VION CLI, `vion`, works with everything in VION Cloud from your terminal: projects, edge gateways, services, alerts and more. To develop logic block libraries, use the [Dale CLI](/sdk/installation) instead.
+The VION CLI, `vion`, works with your projects, edge gateways, services and alerts in VION Cloud from your terminal. To develop logic block libraries, use the [Dale CLI](/sdk/installation) instead.
 
 ## Install
 
@@ -61,7 +61,7 @@ Add `--json` for output that a script or an AI assistant can read, and `--fields
 vion tenant edge-gateway list --json --fields id,displayName
 ```
 
-Every command explains itself with `--help`, and `vion ops` lists them all:
+Every command explains itself with `--help`, and `vion ops` lists the commands that call VION Cloud:
 
 ```bash
 vion tenant --help

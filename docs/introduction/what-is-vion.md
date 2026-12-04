@@ -109,7 +109,7 @@ flowchart LR
     class E,F cloud
 ```
 
-The **Dale CLI** takes a library from project creation to upload. Local testing with **DevHost** and **TestKit** means you don't need hardware to develop.
+The **Dale CLI** takes a library from project creation to upload, and the [VION CLI](/vion-cli/) works with the running project. Local testing with **DevHost** and **TestKit** means you don't need hardware to develop.
 
 ## Multi-Tenancy
 
