@@ -1,6 +1,6 @@
 ---
 slug: vion-cli-docs
-status: proposed
+status: archived
 areas: [vion-cli, introduction, agentic]
 author: Jonas Bertsch
 created: 2026-12-04
@@ -27,12 +27,12 @@ and answer questions about a running project from the published pages alone.
 
 Options and recommendations are under Full design.
 
-1. `[open]` Where do the pages live, and does the landing page get a card?
-2. `[open]` How does a reader tell `vion` from the Dale CLI?
-3. `[open]` Which tasks get a page now, and who describes the commands?
-4. `[open]` Does operating a project belong in the AI-assisted section?
-5. `[open]` What is `vion` called in prose?
-6. `[open]` Is the isolated check run on the finished pages?
+1. `[resolved]` Where do the pages live, and does the landing page get a card? — **A:** their own section, and the card.
+2. `[resolved]` How does a reader tell `vion` from the Dale CLI? — **A:** by task; the Dale CLI belongs to the SDK area.
+3. `[resolved]` Which tasks get a page now, and who describes the commands? — **A:** one minimal page: install, update, sign in, a few basic examples.
+4. `[resolved]` Does operating a project belong in the AI-assisted section? — **A:** minimal for now, a mention of the VION CLI.
+5. `[resolved]` What is `vion` called in prose? — **A:** VION CLI.
+6. `[resolved]` Is the isolated check run on the finished pages? — **A:** no.
 
 ---
 
@@ -114,6 +114,12 @@ A new page reaches AI tools without extra work: `pnpm build` writes `llms.txt`, 
 `.md` file beside each page.
 
 ## Drift checkpoints
+
+- 2026-12-04: one page instead of the two recommended under 3. Current values, the meaning of a
+  setting, history and who has access are on no page yet, so the summary's goal is met only in part.
+- 2026-12-04: the SDK page "Installation & CLI" becomes "Installation & Dale CLI", since there are two.
+- 2026-12-04: `context use` was run in a separate home directory, and the install lines and
+  `vion auth login` were not run; they come from the `vion` README and `--help`.
 
 ## Tasks
 
