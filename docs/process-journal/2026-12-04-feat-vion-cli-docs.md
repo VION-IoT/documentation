@@ -1,0 +1,1 @@
+2026-12-04 · decision · vion-cli · The VION CLI gets one minimal page (install, update, sign in, basic examples) instead of the proposed two, and the Dale CLI is presented as part of the SDK area, where it belongs.

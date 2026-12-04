@@ -7,7 +7,7 @@ titleTemplate: Edge Operations Platform
 hero:
   name: VION
   text: Edge Operations Platform
-  tagline: Build, deploy, and operate IoT logic on edge gateways — with a modern SDK, CLI tooling, and cloud connectivity.
+  tagline: Build, deploy, and operate IoT logic on edge gateways — with a .NET SDK, command-line tools, and cloud connectivity.
   actions:
     - theme: brand
       text: Quick Start
@@ -20,13 +20,13 @@ features:
   - icon:
       src: /icons/ri-code-s-slash-line.svg
     title: Dale SDK
-    details: .NET SDK with an actor-based runtime for building distributed logic blocks. Type-safe properties, services, and inter-block communication.
+    details: .NET SDK with an actor-based runtime for building distributed logic blocks, and the Dale CLI to scaffold, build, test, and publish them.
     link: /sdk/installation
   - icon:
       src: /icons/ri-terminal-box-line.svg
-    title: Dale CLI
-    details: Scaffold, build, test, and publish logic block libraries from your terminal. JSON output mode for CI/CD and AI-assisted workflows.
-    link: /sdk/installation
+    title: VION CLI
+    details: Work with your projects, edge gateways, services, and alerts in VION Cloud from your terminal.
+    link: /vion-cli/
   - icon:
       src: /icons/ri-cloud-line.svg
     title: Cloud API
@@ -40,7 +40,7 @@ features:
   - icon:
       src: /icons/ri-magic-line.svg
     title: AI-Assisted Development
-    details: VION's structured SDK and CLI are designed for AI coding agents. Scaffold projects with AGENTS.md and CLAUDE.md included.
+    details: The Dale SDK and Dale CLI are designed for AI coding agents. Scaffold projects with AGENTS.md and CLAUDE.md included.
     link: /agentic/
   - icon:
       src: /icons/ri-router-line.svg

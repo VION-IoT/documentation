@@ -1,9 +1,9 @@
 ---
-title: Installation & CLI
+title: Installation & Dale CLI
 description: Install the Dale CLI and use it to scaffold, build, test, and publish logic block libraries.
 ---
 
-# Installation & CLI
+# Installation & Dale CLI
 
 The Dale CLI and SDK packages are published to [nuget.org](https://www.nuget.org/) under the `Vion.*` package prefix. The Dale SDK source is available on GitHub at [VION-IoT/dale-sdk](https://github.com/VION-IoT/dale-sdk/).
 

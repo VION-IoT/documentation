@@ -68,6 +68,7 @@ export default withMermaid(
                 { text: 'Changelog', link: 'https://api.vion.swiss/changelog' },
               ],
             },
+            { text: 'VION CLI', link: '/vion-cli/' },
             { text: 'Observability', link: '/observability/overview' },
             { text: 'AI-Assisted Development', link: '/agentic/' },
             { text: 'Dashboard', link: 'https://dashboard.vion.swiss/' },
@@ -98,7 +99,7 @@ export default withMermaid(
           {
             text: 'SDK Development',
             items: [
-              { text: 'Installation & CLI', link: '/sdk/installation' },
+              { text: 'Installation & Dale CLI', link: '/sdk/installation' },
               { text: 'Logic Blocks', link: '/sdk/logic-blocks' },
               { text: 'Properties & Measuring Points', link: '/sdk/properties' },
               { text: 'Declarative Presentation', link: '/sdk/declarative-presentation' },
@@ -125,6 +126,14 @@ export default withMermaid(
               { text: 'Overview', link: '/agentic/' },
               { text: 'Getting Started', link: '/agentic/getting-started' },
               { text: 'Recipes', link: '/agentic/recipes' },
+            ],
+          },
+        ],
+        '/vion-cli/': [
+          {
+            text: 'VION CLI',
+            items: [
+              { text: 'Overview', link: '/vion-cli/' },
             ],
           },
         ],

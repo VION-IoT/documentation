@@ -40,6 +40,7 @@ VION provides a complete toolchain, not just an SDK:
 | Tool | Purpose |
 |------|---------|
 | **Dale CLI** | Scaffold, build, test, introspect, and publish — all from the command line |
+| **[VION CLI](/vion-cli/)** | Work with projects, edge gateways, and services in VION Cloud from the command line |
 | **DevHost** | Run and debug logic blocks locally with a web UI, no hardware needed |
 | **TestKit** | Unit test logic blocks with a lightweight actor context, mocks, and assertions |
 | **Observability** | Grafana dashboards with metrics and logs from every gateway, out of the box |

@@ -7,6 +7,8 @@ description: Why VION's Dale SDK and CLI are designed for AI coding agents, enab
 
 The Dale SDK is built with patterns that make it an excellent fit for AI-assisted coding — whether you use Claude Code, GitHub Copilot, Cursor, or any other AI coding tool.
 
+For work on a running project, give the assistant the [VION CLI](/vion-cli/).
+
 ## Why Dale Works Well with AI Agents
 
 Most IoT development involves boilerplate: declaring properties, wiring events, setting up timers, handling state. Dale's **attribute-based design** turns these into declarative patterns that AI agents can generate reliably.
