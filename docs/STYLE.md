@@ -27,6 +27,7 @@ Use these exact forms. Never substitute synonyms.
 | service provider contract | "the service provider contract binds I/O" | I/O binding (alone), hardware contract |
 | edge gateway | "deploy to the edge gateway" | device (alone), gateway (alone), node |
 | Dale CLI | Always capitalized in prose: "install the Dale CLI" | dale cli, the CLI (without Dale), the tool |
+| VION CLI | The command line for VION Cloud: "install the VION CLI". `vion` only in code. | vion cli, the CLI (without VION), vion (in prose) |
 | VION Cloud | Always capitalized: "upload to VION Cloud" | the cloud, vion cloud, Cloud API (that's the API) |
 | integrator | "an integrator develops libraries" | partner, developer org, company |
 | tenant | "tenants are customers of integrators" | client, end user, customer |
@@ -163,6 +164,7 @@ and a confident wrong sentence is worse than a missing one — the reader has no
 field, a default value, a type name, or a lifecycle hook, read it in the source:
 
 - Dale CLI — `dale <command> -h`, or `Vion.Dale.Cli` in `../dale-sdk`
+- VION CLI — `vion <command> --help`, or `../vion-cli`
 - Dale SDK — the `Vion.Dale.Sdk*` projects and `examples/` in `../dale-sdk`; the examples are the
   most useful reference because they are compiled against the current SDK
 - Dale runtime — `../dale`. Runtime behaviour only: the SDK, CLI, DevHost, examples and templates

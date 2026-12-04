@@ -301,4 +301,4 @@ Once uploaded, your logic block library is available for deployment to edge gate
 - [Scenarios](/sdk/scenarios) — replayable, asserted runs of your blocks
 - [Service Provider Contracts](/sdk/services) — connect to hardware I/O and Modbus devices
 - [Testing](/sdk/testing) — unit testing with the Dale TestKit
-- [AI-Assisted Development](/agentic/) — use Claude Code or other AI agents with the scaffolded AGENTS.md
+- [AI-Assisted Development](/agentic/) — have a coding agent write and check logic blocks

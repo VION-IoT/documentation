@@ -42,8 +42,9 @@ VION provides a complete toolchain, not just an SDK:
 | **Dale CLI** | Scaffold, build, test, introspect, and publish — all from the command line |
 | **DevHost** | Run and debug logic blocks locally with a web UI, no hardware needed |
 | **TestKit** | Unit test logic blocks with a lightweight actor context, mocks, and assertions |
-| **Observability** | Grafana dashboards with metrics and logs from every gateway, out of the box |
 | **Utility packages** | Ready-made, non-blocking clients for HTTP, Modbus TCP, and Modbus RTU — callback-based, actor-safe, no boilerplate |
+| **[VION CLI](/vion-cli/)** | Work with projects, edge gateways, and services in VION Cloud from the command line |
+| **Observability** | Grafana dashboards with metrics and logs from every gateway, out of the box |
 
 The goal is that you go from idea to deployed IoT logic as fast as possible, without having to set up infrastructure or write plumbing code.
 
@@ -77,13 +78,6 @@ VION is built for system integrators serving multiple customers:
 
 Each level has its own roles and permissions. A developer at the integrator level can publish libraries. An operator at the tenant level can configure and monitor gateways. Access is enforced at every layer — API, Dashboard, and CLI.
 
-## Agent-Ready Development
+## AI-Assisted Development
 
-The Dale CLI and SDK are designed with AI coding agents in mind:
-
-- **`dale new`** scaffolds a project with AGENTS.md and CLAUDE.md files for immediate AI agent context
-- **`dale list --output json`** gives agents machine-readable project introspection
-- **`dale add`** commands let agents scaffold code without writing boilerplate
-- **`dale build` / `dale test`** provide a fast feedback loop for iterative development
-
-The attribute-based, strongly-typed design gives AI agents clear patterns to follow — reducing hallucination and increasing reliability of generated code.
+A coding agent can write a logic block, run it in the DevHost, and check the result itself. Every project created with `dale new` contains the instructions it needs. See [AI-Assisted Development](/agentic/).
