@@ -291,9 +291,9 @@ Multiplicity is declarative metadata. The Dale SDK and runtime do **not** valida
 
 The two ends of a link can run on different edge gateways of one project. A logic block's code is the same either way: the logic configuration decides where each logic block runs. See [Linking Across Edge Gateways](/edge-gateway/dashboard-setup#linking-across-edge-gateways) for what such a link needs.
 
-Across edge gateways, a message sent while the bridge between them is down is lost, and nothing sends it later. Write both ends to cope with a message that does not arrive:
+Across edge gateways, a message sent while the bridge in its direction is down is lost, and nothing sends it later. Write both ends to cope with a message that does not arrive:
 
-- **Send regularly what the other end depends on**, not once.
+- **Send the state the other end depends on regularly**, not once, as its current value rather than a change, so a repeat does no harm.
 - **Treat a source you have not heard from as unknown**, rather than acting on its last message.
 - **Do not rely on a response arriving.** When none comes, `HandleResponse` is not called and nothing reports it, so a block that sends each request from the previous response stops for good after one lost message.
 
