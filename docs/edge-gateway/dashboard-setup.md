@@ -33,9 +33,9 @@ In a logic configuration, you can link an interface of a logic block on one edge
 A bridge needs:
 
 - Both edge gateways in the same project
-- Each edge gateway able to reach the other's broker on TCP port 8883 over the local network
+- For physical edge gateways, each able to reach the other's broker on TCP port 8883 over the local network
 
-Nothing is set up by hand. A physical edge gateway reports the IPv4 addresses of its own network adapters, and the other edge gateways of its project dial them; an edge gateway with two addresses is dialled on either. The connection is mutual TLS with the edge gateways' device certificates. The Dashboard shows a physical edge gateway's addresses in the edge gateway tables.
+Two simulated edge gateways of one project bridge to each other inside VION Cloud. Nothing is set up by hand. A physical edge gateway reports the IPv4 addresses of its own network adapters, and the other edge gateways of its project dial them; an edge gateway with two addresses is dialled on either. The connection is mutual TLS with the edge gateways' device certificates. The Dashboard shows a physical edge gateway's addresses in the edge gateway tables.
 
 Keep in mind:
 
