@@ -287,6 +287,16 @@ The same `LinkMultiplicity` vocabulary applies to hardware and external-service 
 
 Multiplicity is declarative metadata. The Dale SDK and runtime do **not** validate or enforce it — a logic block always receives whatever wiring it is given, and the runtime resolves linked peers exactly as before. The constraint is a forward contract for the rest of the platform: VION Cloud validates it when a logic configuration is saved or activated, and the dashboard logic editor uses it to guide wiring (required-slot prompts, single- versus multi-select). Declaring `ExactlyOne` documents intent and lets the platform catch a missing or ambiguous link before deployment; it does not cause the SDK to throw at runtime.
 
+## Links Across Edge Gateways
+
+The two ends of a link can run on different edge gateways of one project. A logic block's code is the same either way: the logic configuration decides where each logic block runs. See [Linking Across Edge Gateways](/edge-gateway/dashboard-setup#linking-across-edge-gateways) for what such a link needs.
+
+Across edge gateways, a message sent while the bridge between them is down is lost, and nothing sends it later. Write both ends to cope with a message that does not arrive:
+
+- **Send regularly what the other end depends on**, not once.
+- **Treat a source you have not heard from as unknown**, rather than acting on its last message.
+- **Do not rely on a response arriving.** When none comes, `HandleResponse` is not called and nothing reports it, so a block that sends each request from the previous response stops for good after one lost message.
+
 ## Complete Example
 
 Two logic blocks communicating through a toggle interface. The `ToggleSwitch` block sends state updates, and the `ToggleLight` block receives them.
