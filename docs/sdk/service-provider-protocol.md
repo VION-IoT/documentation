@@ -372,7 +372,7 @@ Three rules are specific to a hand-built declaration:
 
 A provider that sends nothing to another edge gateway skips this section and publishes no bridging declaration.
 
-Two edge gateways of one project that reach each other on the local network exchange messages broker to broker, without VION Cloud in the path. To send to a provider on another edge gateway, publish a bridging declaration naming the topics to forward:
+Edge gateways of one project can [exchange messages broker to broker](/edge-gateway/dashboard-setup#linking-across-edge-gateways). To send to a provider on another edge gateway, publish a bridging declaration naming the topics to forward:
 
 | Field | Value |
 |-------|-------|
