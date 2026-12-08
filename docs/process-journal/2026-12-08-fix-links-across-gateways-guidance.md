@@ -1,0 +1,1 @@
+2026-12-08 · gate · pnpm · `pnpm install` refused in a new worktree for the second time today: host Node 26.7.0 against package.json engines node ^22; `pnpm check` and `pnpm build` ran as their node scripts against the main checkout's node_modules through a junction. (self)
