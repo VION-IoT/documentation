@@ -21,10 +21,38 @@ The logic configuration editor lets you:
 - **Deploy logic block libraries** — select and install libraries on the gateway
 - **Create logic block instances** — instantiate blocks from deployed libraries
 - **Wire contracts** — connect logic block contracts to service provider implementations
-- **Link interfaces** — connect logic block interfaces to enable inter-block communication
+- **Link interfaces** — connect logic block interfaces to enable inter-block communication, also between edge gateways of one project (see [Linking Across Edge Gateways](#linking-across-edge-gateways))
 - **Configure properties** — set initial values for configurable properties
 
 Changes to the logic configuration are pushed to the gateway in real time.
+
+## Linking Across Edge Gateways
+
+In a logic configuration, you can link an interface of a logic block on one edge gateway to an interface of a logic block on another edge gateway of the same project. The two edge gateways then exchange the messages directly over the local network, without VION Cloud in the path. The link between their two brokers is a bridge, one in each direction.
+
+A bridge needs:
+
+- Both edge gateways in the same project
+- For physical edge gateways, each able to reach the other's broker on TCP port 8883 over the local network
+
+Two simulated edge gateways of one project bridge to each other inside VION Cloud. Nothing is set up by hand. A physical edge gateway reports the IPv4 addresses of its own network adapters, and the other edge gateways of its project dial them; an edge gateway with two addresses is dialled on either. The connection is mutual TLS with the edge gateways' device certificates. The Dashboard shows a physical edge gateway's addresses in the edge gateway tables.
+
+Keep in mind:
+
+- **A simulated and a physical edge gateway cannot bridge to each other**, since the device cannot reach the simulation's broker.
+- **Rules and schedules act on their own edge gateway only.** To make something happen on another edge gateway, link to a logic block there that does it.
+
+### Bridges
+
+The edge gateways page of a tenant and of a project has a **Bridges** tab beside **Edge Gateways**. It lists one row per pair of edge gateways, with one state per direction:
+
+| State | Meaning |
+|-------|---------|
+| `Connected` | The bridge is up. |
+| `Disconnected` | The bridge is down. |
+| `Unknown` | The edge gateway the direction starts from holds no state for the bridge, as right after its Mesh or its broker started. |
+
+Each direction is reported by the edge gateway it starts from, about every 15 seconds, so a shorter interruption may not show. When that edge gateway is offline, its direction is marked "last known". The tab also lists the system events of bridging.
 
 ## Monitoring Gateway Status
 

@@ -368,6 +368,47 @@ Three rules are specific to a hand-built declaration:
 - **Reference only boolean, integer, enum, or string properties.** The Dale SDK's build-time predicate analyzers do not run on a hand-built payload, so a reference to a number (`double` / `float`), a write-only secret, or a measuring point silently fails to resolve.
 - **Visibility is display-only and fail-open.** A hidden member still exists, publishes state, accepts writes, and records telemetry — `visibleWhen` controls only whether the dashboard renders its row. An unresolved or malformed predicate leaves the member visible.
 
+## Bridging Declaration
+
+A provider that sends nothing to another edge gateway skips this section and publishes no bridging declaration.
+
+Edge gateways of one project can [exchange messages broker to broker](/edge-gateway/dashboard-setup#linking-across-edge-gateways). To send to a provider on another edge gateway, publish a bridging declaration naming the topics to forward:
+
+| Field | Value |
+|-------|-------|
+| Topic | `{installationTopic}/{serviceProviderIdentifier}/system/bridging/declaration` |
+| Payload | JSON (see below) |
+| Retain | yes |
+| Content-Type | `application/json` |
+| User property `schema` | `BridgingDeclarationPayload` |
+
+This payload declares one topic on another edge gateway, for a provider whose identifier is `my-provider`:
+
+```json
+{
+  "declarations": [
+    {
+      "topicFilter": "v1/test/5f0c2a7e-3b1d-4c8a-9e6f-2d4b8a1c7e30/a3e9d1f4-6c2b-4f7a-8d0e-9b5c3a1f6e42/my-provider/meter/reading",
+      "access": "Publish"
+    }
+  ]
+}
+```
+
+What you publish on a declared topic on your local broker is forwarded to the other edge gateway's broker. Nothing is fetched from the other edge gateway.
+
+- **A `topicFilter` is one exact topic.** It is another edge gateway's installation topic, its GUIDs in lower case with hyphens, followed by your own `serviceProviderIdentifier`; more segments may follow.
+- **It holds no wildcard, no empty level, no whitespace and no control character.**
+- **`access` is `Publish`**, the only value.
+- **You reach only the provider with your identifier on the other edge gateway**, since every declared topic carries your identifier after that edge gateway's installation topic.
+- **Each declaration replaces the previous one whole.** The empty list, `{ "declarations": [] }`, removes every topic; removing the retained message changes nothing.
+- **Publish your current list on every operational connection and after every change**, the empty list included: a broker restart drops retained messages. Like every message, it carries a correlation id (see [MQTT Message Conventions](#mqtt-message-conventions)).
+- **One invalid entry rejects the whole declaration**, and so does an `access` Mesh does not know. A rejected declaration forwards nothing, not even what the previous one declared.
+- **Mesh sends no answer.** The outcome, accepted or rejected, shows as a system event in the Dashboard.
+- **Delivery is not guaranteed.** A message sent while the bridge is down, or before the other edge gateway knows yours, is lost. Send what matters regularly, and treat a source you have not heard from as unknown.
+
+On an edge gateway's broker, another edge gateway of its project may publish under that edge gateway's installation topic and reads nothing.
+
 ## Health Reporting
 
 Health uses **two channels**: the service provider publishes lifecycle `online` / `offline` to the **state** topic, and Mesh **pulls** health detail on demand with a query/response. The `since` / `reason` discipline at the end of this section matters — getting it wrong floods the cloud.
@@ -659,6 +700,7 @@ Service-specific topics must not use these prefixes:
 |--------|---------|
 | `system/serviceProvider/` | Registration protocol (before the installation topic is assigned) |
 | `{installationTopic}/{serviceProviderIdentifier}/system/serviceProvider/` | Declaration, restart, and log level |
+| `{installationTopic}/{serviceProviderIdentifier}/system/bridging/` | Bridging declaration |
 | `{installationTopic}/{serviceProviderIdentifier}/component/` | Health reporting |
 
 ## Lifecycle Summary
