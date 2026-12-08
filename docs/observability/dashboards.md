@@ -19,7 +19,7 @@ The default time range is the last 15 minutes. Broad queries over long ranges ca
 
 ### Metrics
 
-The Metrics dashboard shows edge-gateway resource metrics, grouped into four rows: Memory & GC, CPU, Messaging, and Other. Each metric appears twice — once as a fleet total across the tenant's gateways, and once broken down by service — so you can compare overall load against the contribution of an individual service.
+The Metrics dashboard shows edge-gateway resource metrics, grouped into five rows: Memory & GC, CPU, Messaging, Bridging, and Other. Most metrics appear twice — once as a fleet total across the tenant's gateways, and once broken down by service — so you can compare overall load against the contribution of an individual service.
 
 The rows cover the following metrics.
 
@@ -28,9 +28,12 @@ The rows cover the following metrics.
 | Memory & GC | cgroup memory (current, anonymous, page cache, file-mapped, kernel), major page faults, working-set refaults, memory-limit hits and OOM kills, .NET working set, GC committed memory, GC heap size and by generation, GC collections, allocation rate, GC pause time |
 | CPU | CPU cores used (total and by service), thread pool queue length, lock contentions, CPU cores available |
 | Messaging | publish, consume, disconnection, and pending counts — each as a total, by service, and broken down by connection |
+| Bridging | bridge states over time, and per bridge its drops, time down, time unknown and uptime |
 | Other | exceptions (total and by service) and mesh automation actions |
 
 The default time range is the last 1 hour. A Service dropdown drives the per-generation, per-connection, and other service-scoped panels.
+
+The Bridging row shows the [bridges](/edge-gateway/dashboard-setup#linking-across-edge-gateways) of the edge gateway chosen in the Gateway dropdown, one line per edge gateway they lead to. The state is sampled once a minute, so a shorter drop shows only in the table's drop count.
 
 ### Actor Vitals
 
