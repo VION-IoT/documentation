@@ -18,6 +18,10 @@ Extension methods to simulate analog input changes in tests.
 - `RaiseInputChanged(IAnalogInput, double)` — Raise the InputChanged event on an `IAnalogInput` for tests.
   - `analogInput`: The analog input instance to raise the event on.
   - `value`: The new analog input value.
+- `RaiseInputChanged(IAnalogInput, double, InputFault)` — Raise the InputChanged event on an `IAnalogInput` for tests, with a value that is not good.
+  - `analogInput`: The analog input instance to raise the event on.
+  - `value`: The new analog input value; a service provider sends 0 beside `InputFault.Error`.
+  - `fault`: The fault the input reports for the value.
 
 ---
 
@@ -80,6 +84,10 @@ Extension methods to verify analog output messages in test contexts.
 
 Message from the `AnalogInputHandler` to a LogicBlock IO to notify about an analog input change.
 
+**Properties:**
+
+- `Fault` — Why the value is not good, or null while it is.
+
 **Methods:**
 
 - *Constructor* — Message from the `AnalogInputHandler` to a LogicBlock IO to notify about an analog input change.
@@ -90,18 +98,27 @@ Message from the `AnalogInputHandler` to a LogicBlock IO to notify about an anal
 
 Represents an analog input that can be used to communicate with hardware.
 
+> A value is a share of the signal's nominal range: 0 is its lower end and 1 its upper end, so on a 4 to 20 mA input 0 is 4 mA and 1 is 20 mA. On a range through zero, such as -10 to 10 V, 0 is 0 V and the value runs from -1 to 1. A reading past the range arrives as measured, such as 1.02. What 0 and 1 stand for, such as 0 to 10 bar, is the block's to know, and so is a sensor whose span is not the terminal's. The value alone never says that it is not good: look at `Fault` before using it. Beside `InputFault.Error` the value is 0 and is not a measurement. Beside `InputFault.OutOfRange` it is what was measured, or the range's end where the hardware clamps, so it shows which side; a broken wire can look like this. The change event is raised for such a value too.
+
+**Properties:**
+
+- `Fault` — Why the last value received is not good, or null while it is and before the first one.
+
 ---
 
 ### IAnalogInputProvider
 
 The provider side of an analog input: a simulator binds it to drive the value a `IAnalogInput` observes.
 
-> Development and bench surface only. It stands in for the hardware an analog input would read, so a configuration binding it is refused by the production runtime — bind it from simulator blocks, never from a block meant to run on a device. Call whenever the simulated signal changes; the direction is one-way, so there is nothing to receive back.
+> Development and bench surface only. It stands in for the hardware an analog input would read, so a configuration binding it is refused by the production runtime — bind it from simulator blocks, never from a block meant to run on a device. Call whenever the simulated signal changes; the direction is one-way, so there is nothing to receive back. A value is on the scale of `IAnalogInput`: 0 to 1 of the signal's range.
 
 **Methods:**
 
 - `Drive(double)` — Drives the value the analog input observes.
   - `value`: The value the simulated signal now carries.
+- `Drive(double, InputFault)` — Drives a value that is not good, with the reason the analog input reports beside it.
+  - `value`: The value beside the fault: 0 beside `InputFault.Error`, as a service provider sends it.
+  - `fault`: Why the value is not good.
 
 ---
 
@@ -121,6 +138,8 @@ Message from the `AnalogOutputHandler` to a LogicBlock IO to notify about an ana
 
 Represents an analog output that can be used to communicate with hardware.
 
+> A value is a share of the signal's nominal range: 0 is its lower end and 1 its upper end, so on a 0 to 10 V output 0 is 0 V and 1 is 10 V. On a range through zero, such as -10 to 10 V, 0 is 0 V and the value runs from -1 to 1. Keep a value inside the range: a service provider refuses one outside it, and the block is not told.
+
 **Methods:**
 
 - `Set(double)` — Sets the analog output to the specified value.
@@ -132,7 +151,7 @@ Represents an analog output that can be used to communicate with hardware.
 
 The provider side of an analog output: a simulator binds it to receive what a `IAnalogOutput` commanded and to confirm back the value it applied.
 
-> Development and bench surface only. It stands in for the hardware an analog output would drive, so a configuration binding it is refused by the production runtime — bind it from simulator blocks, never from a block meant to run on a device. Handle to model the equipment's reaction, then call with the value it actually took; ignoring a command is a legitimate model of hardware that did not take it up.
+> Development and bench surface only. It stands in for the hardware an analog output would drive, so a configuration binding it is refused by the production runtime — bind it from simulator blocks, never from a block meant to run on a device. Handle to model the equipment's reaction, then call with the value it actually took; ignoring a command is a legitimate model of hardware that did not take it up. A value is on the scale of `IAnalogOutput`: 0 to 1 of the signal's range.
 
 **Methods:**
 
@@ -2771,6 +2790,85 @@ Exception thrown when attempting to connect without setting an IP address.
 **Methods:**
 
 - *Constructor* — Initializes a new instance of the `IpAddressNotSetException` class.
+
+---
+
+## Vion.Dale.Sdk.TemperatureIo.TestKit
+
+### ITemperatureInputExtensions
+
+Extension methods to simulate temperature input changes in tests.
+
+**Methods:**
+
+- `RaiseInputChanged(ITemperatureInput, double)` — Raise the InputChanged event on an `ITemperatureInput` for tests.
+  - `temperatureInput`: The temperature input instance to raise the event on.
+  - `value`: The new temperature in degrees Celsius.
+- `RaiseInputChanged(ITemperatureInput, double, InputFault)` — Raise the InputChanged event on an `ITemperatureInput` for tests, with a value that is not good.
+  - `temperatureInput`: The temperature input instance to raise the event on.
+  - `value`: The new temperature in degrees Celsius; a service provider sends 0 beside `InputFault.Error`.
+  - `fault`: The fault the input reports for the value.
+
+---
+
+### LogicBlockTestContextExtensions
+
+Extension methods to verify temperature input messages in test contexts.
+
+**Methods:**
+
+- `VerifyTemperatureInputDriven<T>(LogicBlockTestContext<T>, ITemperatureInputProvider, double?, double, Times?)` — Assert that the specified temperature input provider drove the given value.
+  - `testContext`: The test context for the logic block.
+  - `temperatureInputProvider`: The temperature input provider to verify, or null to verify any.
+  - `value`: The expected temperature in degrees Celsius, or null to skip value verification.
+  - `tolerance`: The inclusive tolerance for the value comparison; the default of 0 means exact equality.
+  - `times`: The expected number of drives, or null for once.
+- `Matches(double, double?, double)` — Bit equality first, then the tolerance band. The difference comparison alone is false for a non-number against itself and for either infinity against itself at every tolerance, and a block can write any of the three — so a value it wrote has to be assertable. A signed zero matches an unsigned one either way.
+- `EnsureUsableTolerance(double)` — A tolerance is a width, so it is a number of at least zero. A non-number or a negative one makes the band empty and rejects even an exact value, which no caller can mean; an infinite tolerance is a legal width that admits every finite value.
+
+---
+
+## Vion.Dale.Sdk.TemperatureIo.Input
+
+### ITemperatureInput
+
+Represents a temperature input that can be used to communicate with hardware.
+
+> A value is in degrees Celsius, as measured. The value alone never says that it is not good: look at `Fault` before using it. Beside `InputFault.Error` the value is 0 and is not a measurement, so a block that skips the check takes it for 0 °C. Beside `InputFault.OutOfRange` it is what was measured, or the range's end where the hardware clamps, so it shows which side; a broken wire can look like this. The change event is raised for such a value too.
+
+**Properties:**
+
+- `Fault` — Why the last value received is not good, or null while it is and before the first one.
+
+---
+
+### ITemperatureInputProvider
+
+The provider side of a temperature input: a simulator binds it to drive the value a `ITemperatureInput` observes.
+
+> Development and bench surface only. It stands in for the hardware a temperature input would read, so a configuration binding it is refused by the production runtime — bind it from simulator blocks, never from a block meant to run on a device. Call whenever the simulated signal changes; the direction is one-way, so there is nothing to receive back. A value is in degrees Celsius.
+
+**Methods:**
+
+- `Drive(double)` — Drives the value the temperature input observes.
+  - `value`: The temperature the simulated sensor now measures, in degrees Celsius.
+- `Drive(double, InputFault)` — Drives a value that is not good, with the reason the temperature input reports beside it.
+  - `value`: The value beside the fault: 0 beside `InputFault.Error`, as a service provider sends it.
+  - `fault`: Why the value is not good.
+
+---
+
+### TemperatureInputChanged
+
+Message from the `TemperatureInputHandler` to a LogicBlock IO to notify about a temperature input change.
+
+**Properties:**
+
+- `Fault` — Why the value is not good, or null while it is.
+
+**Methods:**
+
+- *Constructor* — Message from the `TemperatureInputHandler` to a LogicBlock IO to notify about a temperature input change.
 
 ---
 
