@@ -77,10 +77,11 @@ Every comparator step (`expect`, `serviceProviderExpect`, `waitUntil`) takes exa
 To drive an analog or temperature input with a [fault](/sdk/services#input-faults), give the value as an object. `fault` is `OutOfRange` or `Error`:
 
 ```json
-{ "serviceProviderSet": { "logicBlock": "Thermostat", "contract": "TemperatureSensor" }, "value": { "value": 0, "fault": "Error" } }
+{ "serviceProviderSet": { "logicBlock": "Thermostat", "contract": "TemperatureSensor" }, "value": { "value": 0, "fault": "Error" } },
+{ "waitUntil": { "property": "Thermostat.SensorFault", "equals": "Error" }, "timeoutSeconds": 5 }
 ```
 
-A bare number in a later step is a good value again. To assert the fault, publish it from the block that reads the input as a service property, and use `expect` on that property.
+A bare number in a later step is a good value again. To assert the fault, publish it from the block that reads the input as a service property, here `SensorFault`, and wait for it with `waitUntil`.
 
 ## Topology files
 
