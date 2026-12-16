@@ -187,14 +187,21 @@ block.DigitalInput.RaiseInputChanged(true);
 testContext.VerifyDigitalOutputSet(block.Led, true);
 
 // Analog I/O
-block.TemperatureSensor.RaiseInputChanged(22.5);
-testContext.VerifyAnalogOutputSet(block.Heater, value: 0.8, tolerance: 0.1);
+block.PressureSensor.RaiseInputChanged(0.5);
+testContext.VerifyAnalogOutputSet(block.Valve, value: 0.8, tolerance: 0.1);
+
+// Temperature input, in °C
+block.TemperatureSensor.RaiseInputChanged(18.5);
+
+// A value that is not good
+block.TemperatureSensor.RaiseInputChanged(0, InputFault.Error);
+testContext.VerifyAnalogOutputSet(block.Heater, value: 0.0);
 ```
 
-- `RaiseInputChanged` simulates a hardware event on an input.
+- `RaiseInputChanged` simulates a hardware event on an input. Analog and temperature inputs also take a fault, to test how the block reacts to [a value that is not good](/sdk/services#input-faults).
 - `VerifyDigitalOutputSet` asserts that a digital output was set to the expected boolean value.
 - `VerifyAnalogOutputSet` asserts that an analog output was set within a tolerance range.
-- The helpers come from the `Vion.Dale.Sdk.DigitalIo.TestKit` and `Vion.Dale.Sdk.AnalogIo.TestKit` packages, under namespaces of the same names.
+- The helpers come from the `Vion.Dale.Sdk.DigitalIo.TestKit`, `Vion.Dale.Sdk.AnalogIo.TestKit` and `Vion.Dale.Sdk.TemperatureIo.TestKit` packages, under namespaces of the same names.
 
 ## Testing HTTP
 

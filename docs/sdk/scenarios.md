@@ -63,7 +63,7 @@ A step is exactly one shape:
 | Step | Description |
 |------|-------------|
 | `{ "set": "Block.Property", "value": … }` | Write a scalar, enum name, complete struct or array literal, or `null` to a service property. Writes are acked before the next step runs. |
-| `{ "serviceProviderSet": { "logicBlock": …, "contract": … }, "value": … }` | Drive a mocked service provider input contract — a scalar for a digital or analog contract, a JSON object for a struct contract. |
+| `{ "serviceProviderSet": { "logicBlock": …, "contract": … }, "value": … }` | Drive a mocked service provider input contract — a scalar for a digital, analog or temperature contract, a JSON object for a struct contract or an [input fault](#driving-an-input-fault). |
 | `{ "advance": { "seconds": N } }` | Let `N` seconds elapse — virtual time on a stepped host, real wall-clock otherwise. |
 | `{ "settle": { "maxSeconds": 60, "until": [ … ] } }` | Run until the targeted paths stop changing (defaults to the `watch` list). Requires a stepped host; fails if `maxSeconds` elapses while a target still moves. |
 | `{ "expect": { "property": "Block.Property", "equals": … } }` | Assert the current value of a name path with one comparator. Fails the run on mismatch. |
@@ -71,6 +71,16 @@ A step is exactly one shape:
 | `{ "waitUntil": { "property": "Block.Property", "equals": … }, "timeoutSeconds": 20 }` | Wait for a condition to hold, up to `timeoutSeconds`. |
 
 Every comparator step (`expect`, `serviceProviderExpect`, `waitUntil`) takes exactly one of `above`, `below`, `equals`, `notEquals`, or `oneOf`; an `equals` on a number may carry a `tolerance`. Each step also accepts an optional `label` and `spec` trace id; a `setup` entry accepts only the `set` and `serviceProviderSet` shapes. Assert converged state (drive with `advance`, then `expect`), not the simulation's schedule.
+
+### Driving an input fault
+
+To drive an analog or temperature input with a [fault](/sdk/services#input-faults), give the value as an object. `fault` is `OutOfRange` or `Error`:
+
+```json
+{ "serviceProviderSet": { "logicBlock": "Thermostat", "contract": "TemperatureSensor" }, "value": { "value": 0, "fault": "Error" } }
+```
+
+A bare number in a later step is a good value again. To assert the fault, publish it from the block that reads the input as a service property, and use `expect` on that property.
 
 ## Topology files
 
