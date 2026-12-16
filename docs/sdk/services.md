@@ -11,12 +11,19 @@ The Dale SDK provides multiple ways to connect logic blocks to the outside world
 
 Dale provides built-in interfaces for common I/O types:
 
-| Interface        | Description                                        | Value Type |
-| ---------------- | -------------------------------------------------- | ---------- |
-| `IDigitalInput`  | Boolean input (button, switch, contact)            | `bool`     |
-| `IDigitalOutput` | Boolean output (LED, relay, valve)                 | `bool`     |
-| `IAnalogInput`   | Numeric input (temperature sensor, light sensor)   | `double`   |
-| `IAnalogOutput`  | Numeric output (dimmer, valve position, fan speed) | `double`   |
+| Interface           | Description                                        | Value                         |
+| ------------------- | -------------------------------------------------- | ----------------------------- |
+| `IDigitalInput`     | Boolean input (button, switch, contact)            | `bool`                        |
+| `IDigitalOutput`    | Boolean output (LED, relay, valve)                 | `bool`                        |
+| `IAnalogInput`      | Numeric input (pressure sensor, light sensor)      | `double`, 0 to 1 of the range |
+| `IAnalogOutput`     | Numeric output (dimmer, valve position, fan speed) | `double`, 0 to 1 of the range |
+| `ITemperatureInput` | Temperature sensor                                 | `double`, in °C               |
+
+A project created with `dale new` references `Vion.Dale.Sdk.DigitalIo`. For the analog or temperature interfaces, add `Vion.Dale.Sdk.AnalogIo` or `Vion.Dale.Sdk.TemperatureIo` to the logic block library:
+
+```bash
+dotnet add package Vion.Dale.Sdk.TemperatureIo
+```
 
 ### Declaring I/O Contract Bindings
 
@@ -51,7 +58,7 @@ public class ToggleLightBlock : LogicBlockBase
 
 ### Handling Input Events
 
-Subscribe to `InputChanged` in the `Ready()` lifecycle method. The event fires whenever the physical (or simulated) input changes state.
+Subscribe to `InputChanged` in the `Ready()` lifecycle method. The event fires for every value the physical (or simulated) input reports. On analog and temperature inputs, check `Fault` before using the value:
 
 ```csharp
 protected override void Ready()
@@ -62,15 +69,50 @@ protected override void Ready()
         Led.Set(value);
     };
 
-    // Analog: value is a double.
-    TemperatureSensor.InputChanged += (sender, value) =>
+    // Temperature: value is in °C.
+    TemperatureSensor.InputChanged += (sender, celsius) =>
     {
-        CurrentTemperature = value;
-        if (value > Threshold)
+        if (TemperatureSensor.Fault != null)
+        {
             HeaterOutput.Set(0.0);
+            return;
+        }
+
+        CurrentTemperature = celsius;
+        HeaterOutput.Set(celsius < Threshold ? 0.75 : 0.0);
+    };
+
+    // Analog: value is 0 to 1 of the signal's range, here from a 0 to 10 bar sensor.
+    PressureSensor.InputChanged += (sender, value) =>
+    {
+        if (PressureSensor.Fault == null)
+        {
+            PressureBar = value * 10;
+        }
     };
 }
 ```
+
+### Input Faults
+
+`IAnalogInput` and `ITemperatureInput` report in `Fault` why the last value is not good. The event fires for such a value too, and the number alone does not show it.
+
+| `Fault` | Meaning |
+|---------|---------|
+| `null` | The value is good, or none has arrived yet. |
+| `InputFault.OutOfRange` | The signal is past its range. The value is the reading, or the end of the range where the hardware stops there. A broken wire can look like this. |
+| `InputFault.Error` | The sensor or the terminal reports an error, or the terminal cannot be read. The value is 0 and is not a measurement. |
+
+- `InputFault` is in the `Vion.Contracts.Hw` namespace.
+- A service provider that stops reporting raises no fault; the input keeps its last value.
+
+### Analog and Temperature Values
+
+- An analog value is a share of the signal's nominal range, on inputs and outputs: 0 is its lower end and 1 its upper end. On a 4 to 20 mA input, 0 is 4 mA and 1 is 20 mA.
+- On a range through zero, such as −10 to 10 V, 0 stays 0 V and the value runs from −1 to 1.
+- The block defines what 0 and 1 stand for. That includes a sensor whose span differs from the input's: a 4 to 20 mA sensor on a 0 to 20 mA input reads 0.2 to 1.
+- A temperature is in degrees Celsius, as measured.
+- A reading past the range arrives as measured, such as 1.02. Clamp it in the block if it must stay between 0 and 1.
 
 ### Writing to Outputs
 
@@ -78,8 +120,10 @@ Call `Set()` on an output property at any time:
 
 ```csharp
 Led.Set(true);
-HeaterOutput.Set(0.75); // 75% power
+HeaterOutput.Set(0.75); // 75% of the signal's range
 ```
+
+Keep an analog value inside the range: the service provider refuses one outside it, and the block is not told.
 
 ## Digital I/O on the IPCBox-CM5-B
 
