@@ -194,7 +194,7 @@ Declaration payload:
 }
 ```
 
-The `type` field must match a `[ServiceProviderContractType]` known to the Dale runtime (for example, `DigitalInput`, `DigitalOutput`, `AnalogInput`, `AnalogOutput`, `ModbusRtu`, `MBus`, or a custom type from a third-party Dale SDK package).
+The `type` field must match a `[ServiceProviderContractType]` known to the Dale runtime (for example, `DigitalInput`, `DigitalOutput`, `AnalogInput`, `AnalogOutput`, `TemperatureInput`, `ModbusRtu`, `MBus`, or a custom type from a third-party Dale SDK package).
 
 ### Properties and measuring points
 
@@ -584,7 +584,7 @@ This structure enables simple broker ACL rules — a provider can be restricted 
 
 ### Built-in Contract Type Topics
 
-The built-in contract types use fixed action paths. Those of DigitalIo, AnalogIo and ModbusRtu correspond to the `Topics` constants defined in the `Vion.Contracts` package:
+The built-in contract types use fixed action paths. Those of DigitalIo, AnalogIo, TemperatureIo and ModbusRtu correspond to the `Topics` constants defined in the `Vion.Contracts` package:
 
 DigitalIo provider:
 
@@ -603,6 +603,12 @@ AnalogIo provider:
 | `{installationTopic}/{serviceProviderIdentifier}/{service}/{contract}/hw/ao/set` | Runtime → Provider (set command) |
 | `{installationTopic}/{serviceProviderIdentifier}/{service}/{contract}/hw/ao/set/dale/response` | Provider → Runtime (set acknowledgement) |
 | `{installationTopic}/{serviceProviderIdentifier}/{service}/{contract}/hw/ao/state` | Provider → Runtime (state confirmation) |
+
+TemperatureIo provider:
+
+| Topic | Direction |
+|-------|-----------|
+| `{installationTopic}/{serviceProviderIdentifier}/{service}/{contract}/hw/ti/state` | Provider → Runtime (state update) |
 
 Modbus RTU provider:
 
@@ -624,7 +630,7 @@ M-Bus provider:
 
 Custom service providers define their own action paths. The contract-specific path must start with a **routing segment** — a fixed, non-ambiguous topic part that the Dale runtime uses to dispatch messages to the correct handler actor. The runtime matches incoming topics using `topic.Contains(routingSegment)`, so the routing segment must be unique across all registered handler types.
 
-For example, the built-in types use `hw/di`, `hw/do`, `hw/ai`, `hw/ao`, `hw/modbus`, and `hw/mbus` as routing segments. A custom CODESYS provider would define its own (e.g., `codesys`).
+For example, the built-in types use `hw/di`, `hw/do`, `hw/ai`, `hw/ao`, `hw/ti`, `hw/modbus`, and `hw/mbus` as routing segments. A custom CODESYS provider would define its own (e.g., `codesys`).
 
 ::: warning Routing Segment Uniqueness
 The routing segment must not be a substring of any other registered routing segment, and vice versa. For example, a segment `hw` would conflict with the built-in `hw/di` because one contains the other. The runtime rejects handler registrations with conflicting routing segments at startup.
@@ -669,7 +675,7 @@ A `ResponseTopic` on an incoming request is the requester declaring it wants a r
 
 ### Serialization
 
-Every built-in contract type — DigitalIo, AnalogIo, ModbusRtu and MBus — carries JSON on its `hw/*` topics. Each payload is a record from `Vion.Contracts.Hw`, or for MBus one the Dale SDK defines, published with `Content-Type: application/json` and the `schema` user property set to the record's name:
+Every built-in contract type — DigitalIo, AnalogIo, TemperatureIo, ModbusRtu and MBus — carries JSON on its `hw/*` topics. Each payload is a record from `Vion.Contracts.Hw`, or for MBus one the Dale SDK defines, published with `Content-Type: application/json` and the `schema` user property set to the record's name:
 
 | Routing segment | Records |
 |-----------------|---------|
@@ -677,10 +683,11 @@ Every built-in contract type — DigitalIo, AnalogIo, ModbusRtu and MBus — car
 | `hw/do` | `DoStatePayload`, `SetDoPayload` |
 | `hw/ai` | `AiStatePayload` |
 | `hw/ao` | `AoStatePayload`, `SetAoPayload` |
+| `hw/ti` | `TiStatePayload` |
 | `hw/modbus` | `GetModbusPayload`, `GetModbusResponsePayload`, `SetModbusPayload`, `SetModbusResponsePayload` |
 | `hw/mbus` | `GetMBusPayload`, `GetMBusResponsePayload` |
 
-On the DigitalIo and AnalogIo state and set messages the `schema` label is load-bearing in both directions: a message whose label is missing, or that names a record other than the one its topic carries, is dropped rather than decoded. An analog value is a finite JSON number — a payload carrying `NaN` or an infinity is refused when written and undecodable when read.
+On the DigitalIo, AnalogIo and TemperatureIo state and set messages the `schema` label is load-bearing in both directions: a message whose label is missing, or that names a record other than the one its topic carries, is dropped rather than decoded. An analog or temperature value is a finite JSON number — a payload carrying `NaN` or an infinity is refused when written and undecodable when read. See [Analog and Temperature Values](#analog-and-temperature-values) for what the number means.
 
 A custom service provider chooses its own format, which the `Content-Type` property distinguishes:
 
@@ -691,6 +698,44 @@ A custom service provider chooses its own format, which the `Content-Type` prope
 | `application/octet-stream` | Custom binary format |
 
 The Dale runtime handler for each contract type must understand the serialization used by its corresponding service provider.
+
+### Analog and Temperature Values
+
+A logic block relies on the number meaning the same on every service provider.
+
+An analog value, on inputs and outputs, is 0 at the lower end of the signal's range and 1 at its upper end, linear in between. The range is the nominal one of the terminal type, or of the mode it is in:
+
+| Signal | 0 | 1 |
+|--------|---|---|
+| 0 to 10 V | 0 V | 10 V |
+| 0 to 20 mA | 0 mA | 20 mA |
+| 4 to 20 mA | 4 mA | 20 mA |
+| −10 to 10 V | 0 V | 10 V, and −1 is −10 V |
+
+- A temperature is in degrees Celsius, as measured.
+- Send a reading past the range as measured, such as 1.02. Do not clamp it.
+- Refuse a set command outside the range with an `Error` [reply](#interaction-patterns) instead of clamping it. Both ends are inside the range.
+- An `hw/ao/state` message carries the value applied, on the same scale.
+
+An input says on `hw/ai/state` or `hw/ti/state` when its value is not good, in a `fault` field beside the value. Three states of an analog input, good, past its range and failed:
+
+```json
+{ "value": 0.5 }
+{ "value": 1.02, "fault": "OutOfRange" }
+{ "value": 0, "fault": "Error" }
+```
+
+| `fault` | Use when | `value` beside it |
+|---------|----------|-------------------|
+| absent or `null` | The value is good. | The reading. |
+| `OutOfRange` | The signal is past its range. | The reading, or the end of the range where the hardware stops there. |
+| `Error` | The sensor or the terminal reports an error, or the terminal cannot be read. | 0 |
+
+- Send `value` on every state message, also beside a fault.
+- Report a failure through `fault`, never through a special number.
+- When a terminal reports an error and out of range together, send `Error`.
+- A signal resting on an end of its range is not a fault: report `OutOfRange` only beyond the terminal's tolerance.
+- Spell the name exactly: the Dale runtime reads any other name as `Error`.
 
 ### Reserved Topic Prefixes
 
